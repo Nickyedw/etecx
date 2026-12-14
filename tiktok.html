@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>E-TECX — Conectar TikTok</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="estilo.css"></head>
+<body><main>
+<div class="logo"><span>E-</span>TECX</div>
+<h1>Conectar la cuenta de TikTok</h1>
+<div id="paso1">
+<p>Pega el <strong>Client key</strong> de tu app de TikTok y pulsa el botón. TikTok te pedirá iniciar sesión con la cuenta de E-TECX y aceptar los permisos.</p>
+<p><input id="ck" placeholder="Client key" style="width:100%;padding:10px;font-size:16px"></p>
+<p><button id="ir" style="padding:10px 18px;font-size:16px">Autorizar en TikTok</button></p>
+</div>
+<div id="paso2" hidden>
+<p>Listo. Copia este código y pégalo en GitHub, en el flujo <strong>“TikTok — conectar cuenta”</strong> (Run workflow). Vence en unos minutos.</p>
+<p><input id="codigo" readonly style="width:100%;padding:10px;font-size:16px"></p>
+<p><button id="copiar" style="padding:10px 18px;font-size:16px">Copiar código</button></p>
+</div>
+<p id="error" style="color:#f87171"></p>
+<footer>© 2026 E-TECX · <a href="index.html">Inicio</a> · <a href="privacidad.html">Privacidad</a></footer>
+</main>
+<script>
+const q = new URLSearchParams(location.search);
+const volver = location.origin + location.pathname;
+if (q.get("code")) {
+  document.getElementById("paso1").hidden = true;
+  document.getElementById("paso2").hidden = false;
+  document.getElementById("codigo").value = q.get("code");
+} else if (q.get("error")) {
+  document.getElementById("error").textContent = "TikTok devolvió un error: " + (q.get("error_description") || q.get("error"));
+}
+document.getElementById("ir").onclick = () => {
+  const ck = document.getElementById("ck").value.trim();
+  if (!ck) return;
+  const u = new URL("https://www.tiktok.com/v2/auth/authorize/");
+  u.search = new URLSearchParams({client_key: ck, response_type: "code",
+    scope: "user.info.basic,video.upload,video.publish", redirect_uri: volver,
+    state: Math.random().toString(36).slice(2)}).toString();
+  location.href = u.toString();
+};
+document.getElementById("copiar").onclick = () => navigator.clipboard.writeText(document.getElementById("codigo").value);
+</script>
+</body></html>
